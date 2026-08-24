@@ -1,0 +1,551 @@
+﻿<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Chat ShAyAn</title>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Tahoma, Arial, sans-serif;
+    background: #071521;
+    color: white;
+}
+
+.app {
+    width: 100%;
+    max-width: 520px;
+    height: 100vh;
+    margin: auto;
+    background: #0d1d2b;
+    display: flex;
+    flex-direction: column;
+}
+
+/* HEADER */
+
+.header {
+    height: 65px;
+    background: #132b3d;
+    display: flex;
+    align-items: center;
+    padding: 10px 15px;
+    border-bottom: 1px solid #294456;
+}
+
+.logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #0799df, #42c7ff);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.title {
+    margin-right: 10px;
+}
+
+.title b {
+    display: block;
+    font-size: 17px;
+}
+
+.title small {
+    color: #54d997;
+    font-size: 10px;
+}
+
+/* CONTENT */
+
+.content {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+}
+
+/* USERS */
+
+.users {
+    width: 150px;
+    background: #102536;
+    padding: 12px;
+    overflow-y: auto;
+    border-left: 1px solid #294456;
+}
+
+.users h3 {
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.user {
+    background: #193246;
+    padding: 9px;
+    border-radius: 10px;
+    margin-bottom: 7px;
+    font-size: 11px;
+}
+
+/* CHAT */
+
+.chat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.messages {
+    flex: 1;
+    padding: 14px;
+    overflow-y: auto;
+}
+
+.message {
+    max-width: 80%;
+    background: #203b50;
+    padding: 10px 13px;
+    border-radius: 16px;
+    margin-bottom: 9px;
+    line-height: 1.8;
+    font-size: 12px;
+}
+
+.message.me {
+    margin-right: auto;
+    background: #087fbd;
+}
+
+.message b {
+    font-size: 10px;
+    color: #7ed8ff;
+}
+
+.system {
+    text-align: center;
+    color: #7e96a8;
+    font-size: 10px;
+    margin: 10px;
+}
+
+/* INPUT */
+
+.input-area {
+    display: flex;
+    padding: 10px;
+    gap: 7px;
+    background: #132b3d;
+}
+
+.input-area input {
+    flex: 1;
+    border: 1px solid #2b465b;
+    background: #0b1c29;
+    color: white;
+    border-radius: 14px;
+    padding: 13px;
+    outline: none;
+}
+
+.send {
+    width: 52px;
+    border: none;
+    border-radius: 14px;
+    background: #0799df;
+    color: white;
+    font-size: 20px;
+}
+
+/* LOGIN */
+
+.login {
+    position: fixed;
+    inset: 0;
+    background: #071521;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+}
+
+.login-box {
+    width: 100%;
+    max-width: 380px;
+    background: #142b3d;
+    border: 1px solid #294456;
+    border-radius: 23px;
+    padding: 25px;
+}
+
+.login-logo {
+    width: 75px;
+    height: 75px;
+    margin: auto auto 15px;
+
+    border-radius: 22px;
+
+    background: linear-gradient(135deg, #0799df, #43c9ff);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    font-size: 27px;
+    font-weight: bold;
+}
+
+.login-box h1 {
+    text-align: center;
+    margin-bottom: 7px;
+}
+
+.login-box p {
+    text-align: center;
+    color: #879aaa;
+    font-size: 11px;
+    line-height: 2;
+    margin-bottom: 20px;
+}
+
+.login-box input {
+    width: 100%;
+    padding: 14px;
+    border-radius: 13px;
+    border: 1px solid #2c475b;
+    background: #0a1b28;
+    color: white;
+    outline: none;
+    margin-bottom: 10px;
+}
+
+.login-box button {
+    width: 100%;
+    border: none;
+    padding: 14px;
+    border-radius: 13px;
+    background: #0799df;
+    color: white;
+    font-size: 14px;
+}
+
+.status {
+    text-align: center;
+    margin-top: 12px;
+    font-size: 10px;
+    color: #54d997;
+}
+
+/* MOBILE */
+
+@media(max-width: 600px) {
+
+    .users {
+        width: 115px;
+    }
+
+    .message {
+        max-width: 88%;
+    }
+
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="app">
+
+    <div class="header">
+
+        <div class="logo">
+            CS
+        </div>
+
+        <div class="title">
+<b>Chat ShAyAn</b>
+
+            <small>
+                ● آنلاین
+            </small>
+
+        </div>
+
+    </div>
+
+    <div class="content">
+
+        <div class="users">
+
+            <h3>
+                👥 کاربران
+            </h3>
+
+            <div id="users"></div>
+
+        </div>
+
+        <div class="chat">
+
+            <div
+                class="messages"
+                id="messages">
+            </div>
+
+            <div class="input-area">
+
+                <input
+                    id="message"
+                    placeholder="پیامت رو بنویس..."
+                    autocomplete="off"
+                >
+
+                <button
+                    class="send"
+                    onclick="sendMessage()">
+                    ➤
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div
+    class="login"
+    id="login">
+
+    <div class="login-box">
+
+        <div class="login-logo">
+            CS
+        </div>
+
+        <h1>
+            Chat ShAyAn
+        </h1>
+
+        <p>
+            یک نام کاربری انتخاب کن
+            و وارد چت‌روم شو.
+        </p>
+
+        <input
+            id="username"
+            placeholder="نام کاربری"
+            maxlength="30"
+        >
+
+        <button
+            onclick="joinChat()">
+            ورود به چت
+        </button>
+
+        <div
+            class="status"
+            id="status">
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const socket = io();
+
+let username = "";
+
+
+function joinChat() {
+
+    username =
+        document
+        .getElementById("username")
+        .value
+        .trim();
+
+    if (!username) {
+
+        document
+        .getElementById("status")
+        .innerText =
+        "لطفاً نام کاربری را وارد کن.";
+
+        return;
+    }
+
+    socket.emit(
+        "join",
+        {
+            username: username
+        }
+    );
+
+    document
+    .getElementById("login")
+    .style.display = "none";
+}
+
+
+function sendMessage() {
+
+    const input =
+        document.getElementById("message");
+
+    const text =
+        input.value.trim();
+
+    if (!text) return;
+
+    socket.emit(
+        "message",
+        {
+            text: text
+        }
+    );
+
+    input.value = "";
+
+    input.focus();
+}
+
+
+document
+.getElementById("message")
+.addEventListener(
+    "keydown",
+    function(event) {
+
+        if (event.key === "Enter") {
+            sendMessage();
+        }
+
+    }
+);
+
+
+socket.on(
+    "message",
+    function(data) {
+
+        const box =
+            document.getElementById("messages");
+
+        const div =
+            document.createElement("div");
+
+        div.className = "message";
+
+        if (data.username === username) {
+            div.classList.add("me");
+        }
+
+        const name =
+            document.createElement("b");
+
+        name.innerText =
+            data.username;
+
+        const text =
+            document.createElement("div");
+
+        text.innerText =
+            data.text;
+
+        div.appendChild(name);
+        div.appendChild(text);
+
+        box.appendChild(div);
+
+        box.scrollTop =
+            box.scrollHeight;
+    }
+);
+
+
+socket.on(
+    "system",
+    function(data) {
+
+        const box =
+            document.getElementById("messages");
+
+        const div =
+            document.createElement("div");
+
+        div.className = "system";
+
+        div.innerText =
+            data.text;
+
+        box.appendChild(div);
+
+        box.scrollTop =
+            box.scrollHeight;
+    }
+);
+
+
+socket.on(
+    "users",
+    function(users) {
+
+        const box =
+            document.getElementById("users");
+
+        box.innerHTML = "";
+
+        users.forEach(
+            function(name) {
+
+                const div =
+                    document.createElement("div");
+
+                div.className = "user";
+
+                div.innerText =
+                    "🟢 " + name;
+
+                box.appendChild(div);
+
+            }
+        );
+
+    }
+);
+
+
+socket.on(
+    "connect",
+    function() {
+
+        console.log(
+            "Connected to Chat ShAyAn"
+        );
+
+    }
+);
+
+</script>
+
+</body>
+</html>
